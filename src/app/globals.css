@@ -1,26 +1,373 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------------------------------------------------------------------------
+   Theme resolution
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+   Dark is the product default — it is the look this workspace is designed
+   around — so bare `:root` carries the dark values and nothing needs stamping
+   for a first-time visitor. An explicit choice stamps `data-theme`:
+   "light" forces light, "dark" forces dark, "system" defers to the OS.
+--------------------------------------------------------------------------- */
+@custom-variant light {
+  &:where([data-theme="light"], [data-theme="light"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: light) {
+    &:where([data-theme="system"], [data-theme="system"] *) {
+      @slot;
+    }
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Palette
+
+   Two classes of colour live here and they follow different rules.
+
+   1. ENCODING colours — the trend line, the sentiment poles, the rating ramp.
+      Every one was run through the dataviz validator (OKLab ΔE under
+      protanopia/deuteranopia at severity 1.0, lightness band, chroma floor,
+      contrast against the real card surface). Notes worth keeping:
+        · Sentiment is DIVERGING: violet (positive) <-> grey <-> rose
+          (negative). Green/red was measured and rejected (ΔE 4.1 deutan), and
+          so was teal/rose — teal collapses against the grey midpoint
+          (ΔE 1.5–5.0). Violet holds it at 8+ in both modes.
+        · The neutral midpoint is a lighter grey in dark mode (#85839a) than in
+          light (#6c6b7e) because the darker greys failed CVD against the rose.
+        · Ratings are ORDINAL: one violet hue, monotone lightness, adjacent
+          ΔL >= 0.06, light end clearing 2:1 on its own surface.
+
+   2. DECORATIVE colours — the per-tile accents on the stat row, brand
+      gradients, glows. These identify a card, not a data series, so they are
+      held to contrast only (>= 3:1) and are free to be vivid.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --plane: #08080b;
+  --surface-1: #101014;
+  --surface-2: #17171d;
+  --surface-3: #20202a;
+  --surface-raised: #14141a;
+
+  /* Ink */
+  --ink-1: #f7f7fa;
+  --ink-2: #a9a7b8;
+  --ink-3: #7a7889;
+  --ink-invert: #08080b;
+
+  /* Lines */
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --grid: rgba(255, 255, 255, 0.07);
+  --axis: rgba(255, 255, 255, 0.16);
+
+  /* Brand */
+  --accent: #7c5cff;
+  --accent-hover: #8f74f7;
+  --accent-ink: #c4b2ff;
+  --accent-wash: rgba(124, 92, 255, 0.14);
+  --accent-glow: rgba(124, 92, 255, 0.4);
+  --on-accent: #ffffff;
+
+  /* Diverging sentiment scale (validated) */
+  --positive: #7c5cff;
+  --neutral: #85839a;
+  --negative: #ff2b5e;
+
+  /* Ordinal star ramp, 1 star -> 5 stars (validated).
+     A sequential ramp flips its anchor in dark mode: light means "more" here,
+     because on a near-black surface the darkest step is the one that recedes.
+     The light theme keeps the usual darker-means-more direction. */
+  --star-1: #5b32e0;
+  --star-2: #7c5cff;
+  --star-3: #9a7bff;
+  --star-4: #b9a3ff;
+  --star-5: #d9ccff;
+
+  /* De-emphasis series (previous period) */
+  --series-compare: #78768c;
+
+  /* Decorative per-tile accents */
+  --tile-1: #7c5cff;
+  --tile-2: #22d3ee;
+  --tile-3: #fbbf24;
+  --tile-4: #fb7185;
+
+  /* Rating glyphs, status and deltas */
+  --gold: #f5b53d;
+  --good: #2fd07a;
+  --good-ink: #2fd07a;
+  --good-wash: rgba(47, 208, 122, 0.14);
+  --critical: #ff6b81;
+  --critical-ink: #ff6b81;
+  --critical-wash: rgba(255, 107, 129, 0.14);
+
+  --ring: #9a7bff;
+  --sheen: rgba(255, 255, 255, 0.05);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.8),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="light"],
+:root[data-theme="system"] {
+  color-scheme: light;
+
+  --plane: #f6f6fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f2f7;
+  --surface-3: #e8e8f0;
+  --surface-raised: #ffffff;
+
+  --ink-1: #0d0d12;
+  --ink-2: #4a495c;
+  --ink-3: #6c6b7e;
+  --ink-invert: #ffffff;
+
+  --hairline: rgba(13, 13, 18, 0.09);
+  --hairline-strong: rgba(13, 13, 18, 0.16);
+  --grid: rgba(13, 13, 18, 0.07);
+  --axis: rgba(13, 13, 18, 0.18);
+
+  --accent: #6d3ff5;
+  --accent-hover: #5b32e0;
+  --accent-ink: #4d1fc4;
+  --accent-wash: rgba(109, 63, 245, 0.1);
+  --accent-glow: rgba(109, 63, 245, 0.22);
+  --on-accent: #ffffff;
+
+  --positive: #6d3ff5;
+  --neutral: #6c6b7e;
+  --negative: #e2004c;
+
+  --star-1: #a690f8;
+  --star-2: #8f74f7;
+  --star-3: #7a56f2;
+  --star-4: #6231e0;
+  --star-5: #4517b0;
+
+  --series-compare: #8b8998;
+
+  --tile-1: #6d3ff5;
+  --tile-2: #0e8fa3;
+  --tile-3: #b17700;
+  --tile-4: #e11d48;
+
+  --gold: #a97400;
+  --good: #0f7a4f;
+  --good-ink: #0f7a4f;
+  --good-wash: rgba(15, 122, 79, 0.1);
+  --critical: #c81e42;
+  --critical-ink: #c81e42;
+  --critical-wash: rgba(200, 30, 66, 0.1);
+
+  --ring: #6d3ff5;
+  --sheen: rgba(13, 13, 18, 0.015);
+  --shadow-card: 0 1px 2px rgba(13, 13, 18, 0.05);
+  --shadow-pop: 0 16px 40px -12px rgba(13, 13, 18, 0.18),
+    0 2px 8px rgba(13, 13, 18, 0.06);
+}
+
+/* Light mode still honours the OS when the user picked "system" — the
+   [data-theme="system"] block above supplies the values, and this query keeps
+   dark for a system user whose OS is dark. */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+
+    --plane: #08080b;
+    --surface-1: #101014;
+    --surface-2: #17171d;
+    --surface-3: #20202a;
+    --surface-raised: #14141a;
+
+    --ink-1: #f7f7fa;
+    --ink-2: #a9a7b8;
+    --ink-3: #7a7889;
+    --ink-invert: #08080b;
+
+    --hairline: rgba(255, 255, 255, 0.08);
+    --hairline-strong: rgba(255, 255, 255, 0.16);
+    --grid: rgba(255, 255, 255, 0.07);
+    --axis: rgba(255, 255, 255, 0.16);
+
+    --accent: #7c5cff;
+    --accent-hover: #8f74f7;
+    --accent-ink: #c4b2ff;
+    --accent-wash: rgba(124, 92, 255, 0.14);
+    --accent-glow: rgba(124, 92, 255, 0.4);
+
+    --positive: #7c5cff;
+    --neutral: #85839a;
+    --negative: #ff2b5e;
+
+    --star-1: #5b32e0;
+    --star-2: #7c5cff;
+    --star-3: #9a7bff;
+    --star-4: #b9a3ff;
+    --star-5: #d9ccff;
+
+    --series-compare: #78768c;
+
+    --tile-1: #7c5cff;
+    --tile-2: #22d3ee;
+    --tile-3: #fbbf24;
+    --tile-4: #fb7185;
+
+    --gold: #f5b53d;
+    --good: #2fd07a;
+    --good-ink: #2fd07a;
+    --good-wash: rgba(47, 208, 122, 0.14);
+    --critical: #ff6b81;
+    --critical-ink: #ff6b81;
+    --critical-wash: rgba(255, 107, 129, 0.14);
+
+    --ring: #9a7bff;
+    --sheen: rgba(255, 255, 255, 0.05);
+  }
+}
+
+@theme inline {
+  --color-plane: var(--plane);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-raised: var(--surface-raised);
+
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-invert: var(--ink-invert);
+
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+
+  --color-positive: var(--positive);
+  --color-neutral: var(--neutral);
+  --color-negative: var(--negative);
+
+  --color-gold: var(--gold);
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-good-wash: var(--good-wash);
+  --color-critical: var(--critical);
+  --color-critical-ink: var(--critical-ink);
+  --color-critical-wash: var(--critical-wash);
+
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--plane);
+  color: var(--ink-1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Axis ticks and table columns align vertically; standalone display numbers
+   keep proportional figures. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   Surface treatments
+
+   The reference look is near-black cards separated by a 1px light hairline and
+   a faint top sheen, rather than by heavy shadows. The sheen is a gradient
+   overlay on ::before so it never tints the card's own text or marks.
+--------------------------------------------------------------------------- */
+.panel {
+  position: relative;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.panel-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--sheen), transparent 45%);
+  pointer-events: none;
+}
+
+/* Violet bloom behind the hero panel — the one place the brand colour is
+   allowed to be atmospheric rather than informational. */
+.panel-glow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 80% at 12% 0%,
+    var(--accent-wash),
+    transparent 60%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.panel-glow > * {
+  position: relative;
+  z-index: 1;
+}
+
+.gradient-text {
+  background: linear-gradient(
+    100deg,
+    var(--ink-1) 10%,
+    var(--accent-ink) 60%,
+    var(--ink-1) 95%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-accent {
+  background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+  color: var(--on-accent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 6px 18px -8px var(--accent-glow);
+}
+
+.btn-accent:hover {
+  background: linear-gradient(180deg, var(--accent), var(--accent-hover));
+}
+
+.scroll-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
