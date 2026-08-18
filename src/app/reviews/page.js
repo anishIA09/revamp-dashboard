@@ -2,7 +2,7 @@ import { ChartCard, DataTable } from "@/components/ui/chart-card";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { SentimentBar } from "@/components/charts/sentiment-bar";
 import { CoverageMeter } from "@/components/charts/coverage-meter";
-import { StatTile } from "@/components/stat-tile";
+import { StatStrip, StatTile } from "@/components/stat-tile";
 import { Stars } from "@/components/ui/stars";
 import { Delta } from "@/components/ui/delta";
 import {
@@ -155,8 +155,9 @@ export default async function ReviewsPage({ searchParams }) {
             </ChartCard>
           </div>
 
-          {/* Row 2 — the supporting numbers, each with its own trend. */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {/* Row 2 — the supporting numbers, each with its own trend, joined
+              into one strip because they share a period and a subject. */}
+          <StatStrip>
             <StatTile
               label="Average rating"
               value={tiles.average.value.toFixed(1)}
@@ -197,7 +198,7 @@ export default async function ReviewsPage({ searchParams }) {
               accent="var(--tile-3)"
               Icon={ClockIcon}
             />
-          </div>
+          </StatStrip>
 
           {/* Row 3 — the queue, with the breakdowns that scope it alongside. */}
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">

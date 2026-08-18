@@ -259,7 +259,7 @@ function SidebarContent({ pathname, badges = {}, onClose, onNavigate, closeRef }
           className="flex w-full items-center gap-3 rounded-xl border border-hairline bg-surface-1 p-2 text-left transition-colors hover:bg-surface-2"
         >
           <span className="relative shrink-0">
-            <span className="flex size-9 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">
+            <span className="flex size-9 items-center justify-center rounded-full bg-accent-solid text-sm font-semibold text-on-accent">
               DS
             </span>
             <span

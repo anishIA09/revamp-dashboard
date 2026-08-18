@@ -112,8 +112,17 @@ export const ChevronRight = (p) => (
   </Icon>
 );
 
-export const CheckIcon = (p) => (
-  <svg {...base} {...p} strokeWidth={2.5}>
+/* Heavier stroke than the set default so the tick survives at 12px, but the
+   size prop still has to be unpacked — spreading it onto the <svg> left every
+   call site rendering at the 20px default. */
+export const CheckIcon = ({ size, ...p }) => (
+  <svg
+    {...base}
+    {...p}
+    width={size ?? base.width}
+    height={size ?? base.height}
+    strokeWidth={2.5}
+  >
     <path d="M4.5 12.5l5 5 10-11" />
   </svg>
 );

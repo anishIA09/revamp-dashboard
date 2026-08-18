@@ -1,14 +1,18 @@
 "use client";
 
 import { useId } from "react";
+import { useElementWidth } from "@/components/charts/use-element-width";
 
 /**
  * 12-point sparkline for a stat tile.
  *
  * The run sits in the de-emphasis grey and only the current period wears the
  * tile's accent, so a row of tiles reads as four numbers with trends rather
- * than four competing colours. Fixed intrinsic size: a sparkline has no axis to
- * reflow, and stretching a viBox would distort the 2px stroke.
+ * than four competing colours.
+ *
+ * `fluid` measures the container and draws at real pixels instead of scaling a
+ * fixed viewBox: stretching one would distort the 2px stroke and the 3.5px end
+ * dot, which are the two marks the whole thing is made of.
  */
 export function Sparkline({
   values,
@@ -16,16 +20,22 @@ export function Sparkline({
   height = 34,
   accentFrom = 0.72,
   color = "var(--accent)",
+  fluid = false,
+  className = "",
 }) {
   const gradientId = useId();
+  // The fixed mode never reads this; the fluid one starts near a strip cell's
+  // real width so the first paint is close and the observer barely moves it.
+  const [ref, measured] = useElementWidth(fluid ? 240 : width);
   if (!values || values.length < 2) return null;
 
+  const box = fluid ? measured : width;
   const inset = 4; // keeps the stroke and the end dot inside the box
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
 
-  const x = (index) => inset + (index / (values.length - 1)) * (width - inset * 2);
+  const x = (index) => inset + (index / (values.length - 1)) * (box - inset * 2);
   const y = (value) => inset + (1 - (value - min) / span) * (height - inset * 2);
 
   const toPath = (from) =>
@@ -38,13 +48,13 @@ export function Sparkline({
   const lastIndex = values.length - 1;
   const areaPath = `${toPath(0)} L${x(lastIndex)} ${height} L${x(0)} ${height} Z`;
 
-  return (
+  const chart = (
     <svg
-      width={width}
+      width={box}
       height={height}
       aria-hidden="true"
       focusable="false"
-      className="shrink-0 overflow-visible"
+      className="block shrink-0 overflow-visible"
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -80,5 +90,13 @@ export function Sparkline({
         strokeWidth="2"
       />
     </svg>
+  );
+
+  if (!fluid) return chart;
+
+  return (
+    <div ref={ref} className={`w-full ${className}`}>
+      {chart}
+    </div>
   );
 }

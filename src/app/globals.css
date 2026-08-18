@@ -3,10 +3,10 @@
 /* ---------------------------------------------------------------------------
    Theme resolution
 
-   Dark is the product default — it is the look this workspace is designed
-   around — so bare `:root` carries the dark values and nothing needs stamping
-   for a first-time visitor. An explicit choice stamps `data-theme`:
-   "light" forces light, "dark" forces dark, "system" defers to the OS.
+   Dark is the product default, so bare `:root` carries the dark values and
+   nothing needs stamping for a first-time visitor. An explicit choice stamps
+   `data-theme`: "light" forces light, "dark" forces dark, "system" defers to
+   the OS.
 --------------------------------------------------------------------------- */
 @custom-variant light {
   &:where([data-theme="light"], [data-theme="light"] *) {
@@ -20,91 +20,117 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Palette
+   Breakpoints — Bootstrap's scale, replacing Tailwind's defaults.
+   sm 576 / md 768 / lg 992 / xl 1200.
+--------------------------------------------------------------------------- */
+@theme {
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+}
 
-   Two classes of colour live here and they follow different rules.
+/* ---------------------------------------------------------------------------
+   Palette — Bootstrap hues
+
+   Base values are Bootstrap's own:
+     blue #007bff · indigo #6610f2 · purple #6f42c1 · pink #e83e8c
+     red #dc3545 · orange #fd7e14 · yellow #ffc107 · green #28a745
+     teal #20c997 · cyan #17a2b8 · gray #6c757d · gray-dark #343a40
+   Surfaces and ink come from Bootstrap's grey ramp (100 #f8f9fa → 900 #212529).
+
+   Two classes of colour live here and follow different rules.
 
    1. ENCODING colours — the trend line, the sentiment poles, the rating ramp.
-      Every one was run through the dataviz validator (OKLab ΔE under
-      protanopia/deuteranopia at severity 1.0, lightness band, chroma floor,
-      contrast against the real card surface). Notes worth keeping:
-        · Sentiment is DIVERGING: violet (positive) <-> grey <-> rose
-          (negative). Green/red was measured and rejected (ΔE 4.1 deutan), and
-          so was teal/rose — teal collapses against the grey midpoint
-          (ΔE 1.5–5.0). Violet holds it at 8+ in both modes.
-        · The neutral midpoint is a lighter grey in dark mode (#85839a) than in
-          light (#6c6b7e) because the darker greys failed CVD against the rose.
-        · Ratings are ORDINAL: one violet hue, monotone lightness, adjacent
-          ΔL >= 0.06, light end clearing 2:1 on its own surface.
+      Each was run through the dataviz validator against the real card surface.
+      Results worth keeping:
+        · Sentiment is DIVERGING: blue (positive) <-> grey <-> red (negative).
+          Bootstrap's #007bff / #6c757d / #dc3545 passes the adjacent CVD gate
+          in BOTH modes unmodified — no re-stepping needed. (Green/red was
+          rejected on an earlier pass: ΔE 4.1 under deuteranopia.)
+        · Ratings are ORDINAL, so they need a one-hue ramp, which Bootstrap does
+          not ship. These five steps were generated at blue's own hue
+          (OKLCH H 257.2, C 0.217) and validated: monotone lightness, adjacent
+          ΔL >= 0.06, and an end step still clearing 2:1 on its surface. The ramp
+          flips anchor between modes — on near-black, light means "more".
 
-   2. DECORATIVE colours — the per-tile accents on the stat row, brand
-      gradients, glows. These identify a card, not a data series, so they are
-      held to contrast only (>= 3:1) and are free to be vivid.
+   2. DECORATIVE colours — per-tile accents, brand washes, glows. These
+      identify a card rather than a data series, so they are held to contrast
+      only (>= 3:1).
+
+   Where a Bootstrap hue could not clear its gate, the hue is held and only the
+   lightness moves. On white, yellow #ffc107 is 1.63:1 — invisible — so marks
+   take #bb8d06 (3.03:1) and text/glyphs take #936e02 (4.70:1). Likewise
+   success text on white is #00892e (4.55:1) rather than #28a745 (3.13:1), and
+   danger text on the dark surface is #f54f59 (4.51:1) rather than #dc3545.
 --------------------------------------------------------------------------- */
 :root {
   color-scheme: dark;
 
-  /* Surfaces */
-  --plane: #08080b;
-  --surface-1: #101014;
-  --surface-2: #17171d;
-  --surface-3: #20202a;
-  --surface-raised: #14141a;
+  /* Surfaces — Bootstrap greys, one step apart */
+  --plane: #16191b;
+  --surface-1: #212529;
+  --surface-2: #2b3035;
+  --surface-3: #343a40;
+  --surface-raised: #24282d;
 
   /* Ink */
-  --ink-1: #f7f7fa;
-  --ink-2: #a9a7b8;
-  --ink-3: #7a7889;
-  --ink-invert: #08080b;
+  --ink-1: #f8f9fa;
+  --ink-2: #ced4da;
+  --ink-3: #adb5bd;
+  --ink-invert: #212529;
 
   /* Lines */
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-strong: rgba(255, 255, 255, 0.16);
-  --grid: rgba(255, 255, 255, 0.07);
-  --axis: rgba(255, 255, 255, 0.16);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hairline-strong: rgba(255, 255, 255, 0.2);
+  --grid: rgba(255, 255, 255, 0.08);
+  --axis: rgba(255, 255, 255, 0.2);
 
-  /* Brand */
-  --accent: #7c5cff;
-  --accent-hover: #8f74f7;
-  --accent-ink: #c4b2ff;
-  --accent-wash: rgba(124, 92, 255, 0.14);
-  --accent-glow: rgba(124, 92, 255, 0.4);
+  /* Brand — Bootstrap primary */
+  --accent: #007bff;
+  --accent-hover: #3395ff;
+  --accent-ink: #79b8ff;
+  --accent-wash: rgba(0, 123, 255, 0.16);
+  --accent-glow: rgba(0, 123, 255, 0.42);
+  /* Filled buttons carry a white label, which needs 4.5:1: Bootstrap's
+     #007bff only reaches 3.98:1, so the solid step drops to #0069d9
+     (5.22:1). The hue is unchanged; only the lightness moves. */
+  --accent-solid: #0069d9;
+  --accent-solid-hover: #0056b3;
   --on-accent: #ffffff;
 
-  /* Diverging sentiment scale (validated) */
-  --positive: #7c5cff;
-  --neutral: #85839a;
-  --negative: #ff2b5e;
+  /* Diverging sentiment scale (validated unmodified) */
+  --positive: #007bff;
+  --neutral: #6c757d;
+  --negative: #dc3545;
 
-  /* Ordinal star ramp, 1 star -> 5 stars (validated).
-     A sequential ramp flips its anchor in dark mode: light means "more" here,
-     because on a near-black surface the darkest step is the one that recedes.
-     The light theme keeps the usual darker-means-more direction. */
-  --star-1: #5b32e0;
-  --star-2: #7c5cff;
-  --star-3: #9a7bff;
-  --star-4: #b9a3ff;
-  --star-5: #d9ccff;
+  /* Ordinal star ramp, 1 star -> 5 stars. Light = "more" on a dark surface. */
+  --star-1: #0151ac;
+  --star-2: #0066d6;
+  --star-3: #0e7dff;
+  --star-4: #539bff;
+  --star-5: #84b6fe;
 
   /* De-emphasis series (previous period) */
-  --series-compare: #78768c;
+  --series-compare: #6c757d;
 
   /* Decorative per-tile accents */
-  --tile-1: #7c5cff;
-  --tile-2: #22d3ee;
-  --tile-3: #fbbf24;
-  --tile-4: #fb7185;
+  --tile-1: #007bff;
+  --tile-2: #17a2b8;
+  --tile-3: #ffc107;
+  --tile-4: #e83e8c;
 
   /* Rating glyphs, status and deltas */
-  --gold: #f5b53d;
-  --good: #2fd07a;
-  --good-ink: #2fd07a;
-  --good-wash: rgba(47, 208, 122, 0.14);
-  --critical: #ff6b81;
-  --critical-ink: #ff6b81;
-  --critical-wash: rgba(255, 107, 129, 0.14);
+  --gold: #ffc107;
+  --good: #28a745;
+  --good-ink: #28a745;
+  --good-wash: rgba(40, 167, 69, 0.16);
+  --critical: #dc3545;
+  --critical-ink: #f54f59;
+  --critical-wash: rgba(220, 53, 69, 0.16);
+  --warning: #ffc107;
 
-  --ring: #9a7bff;
+  --ring: #3395ff;
   --sheen: rgba(255, 255, 255, 0.05);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.8),
@@ -115,116 +141,121 @@
 :root[data-theme="system"] {
   color-scheme: light;
 
-  --plane: #f6f6fa;
+  --plane: #f8f9fa;
   --surface-1: #ffffff;
-  --surface-2: #f2f2f7;
-  --surface-3: #e8e8f0;
+  --surface-2: #f1f3f5;
+  --surface-3: #e9ecef;
   --surface-raised: #ffffff;
 
-  --ink-1: #0d0d12;
-  --ink-2: #4a495c;
-  --ink-3: #6c6b7e;
+  --ink-1: #212529;
+  --ink-2: #495057;
+  --ink-3: #6c757d;
   --ink-invert: #ffffff;
 
-  --hairline: rgba(13, 13, 18, 0.09);
-  --hairline-strong: rgba(13, 13, 18, 0.16);
-  --grid: rgba(13, 13, 18, 0.07);
-  --axis: rgba(13, 13, 18, 0.18);
+  --hairline: rgba(33, 37, 41, 0.12);
+  --hairline-strong: rgba(33, 37, 41, 0.2);
+  --grid: rgba(33, 37, 41, 0.08);
+  --axis: rgba(33, 37, 41, 0.2);
 
-  --accent: #6d3ff5;
-  --accent-hover: #5b32e0;
-  --accent-ink: #4d1fc4;
-  --accent-wash: rgba(109, 63, 245, 0.1);
-  --accent-glow: rgba(109, 63, 245, 0.22);
+  --accent: #007bff;
+  --accent-hover: #0069d9;
+  --accent-ink: #0062cc;
+  --accent-wash: rgba(0, 123, 255, 0.1);
+  --accent-glow: rgba(0, 123, 255, 0.2);
+  --accent-solid: #0069d9;
+  --accent-solid-hover: #0056b3;
   --on-accent: #ffffff;
 
-  --positive: #6d3ff5;
-  --neutral: #6c6b7e;
-  --negative: #e2004c;
+  --positive: #007bff;
+  --neutral: #6c757d;
+  --negative: #dc3545;
 
-  --star-1: #a690f8;
-  --star-2: #8f74f7;
-  --star-3: #7a56f2;
-  --star-4: #6231e0;
-  --star-5: #4517b0;
+  /* Light mode keeps the usual darker-means-more direction. */
+  --star-1: #66a5ff;
+  --star-2: #358bfe;
+  --star-3: #0071ec;
+  --star-4: #015dc3;
+  --star-5: #00499d;
 
-  --series-compare: #8b8998;
+  --series-compare: #6c757d;
 
-  --tile-1: #6d3ff5;
-  --tile-2: #0e8fa3;
-  --tile-3: #b17700;
-  --tile-4: #e11d48;
+  --tile-1: #007bff;
+  --tile-2: #17a2b8;
+  --tile-3: #bb8d06;
+  --tile-4: #e83e8c;
 
-  --gold: #a97400;
-  --good: #0f7a4f;
-  --good-ink: #0f7a4f;
-  --good-wash: rgba(15, 122, 79, 0.1);
-  --critical: #c81e42;
-  --critical-ink: #c81e42;
-  --critical-wash: rgba(200, 30, 66, 0.1);
+  --gold: #936e02;
+  --good: #28a745;
+  --good-ink: #00892e;
+  --good-wash: rgba(40, 167, 69, 0.1);
+  --critical: #dc3545;
+  --critical-ink: #dc3545;
+  --critical-wash: rgba(220, 53, 69, 0.1);
+  --warning: #936e02;
 
-  --ring: #6d3ff5;
-  --sheen: rgba(13, 13, 18, 0.015);
-  --shadow-card: 0 1px 2px rgba(13, 13, 18, 0.05);
-  --shadow-pop: 0 16px 40px -12px rgba(13, 13, 18, 0.18),
-    0 2px 8px rgba(13, 13, 18, 0.06);
+  --ring: #007bff;
+  --sheen: rgba(33, 37, 41, 0.015);
+  --shadow-card: 0 1px 2px rgba(33, 37, 41, 0.06);
+  --shadow-pop: 0 16px 40px -12px rgba(33, 37, 41, 0.2),
+    0 2px 8px rgba(33, 37, 41, 0.07);
 }
 
-/* Light mode still honours the OS when the user picked "system" — the
-   [data-theme="system"] block above supplies the values, and this query keeps
-   dark for a system user whose OS is dark. */
+/* A "system" user whose OS is dark gets the dark values back. */
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     color-scheme: dark;
 
-    --plane: #08080b;
-    --surface-1: #101014;
-    --surface-2: #17171d;
-    --surface-3: #20202a;
-    --surface-raised: #14141a;
+    --plane: #16191b;
+    --surface-1: #212529;
+    --surface-2: #2b3035;
+    --surface-3: #343a40;
+    --surface-raised: #24282d;
 
-    --ink-1: #f7f7fa;
-    --ink-2: #a9a7b8;
-    --ink-3: #7a7889;
-    --ink-invert: #08080b;
+    --ink-1: #f8f9fa;
+    --ink-2: #ced4da;
+    --ink-3: #adb5bd;
+    --ink-invert: #212529;
 
-    --hairline: rgba(255, 255, 255, 0.08);
-    --hairline-strong: rgba(255, 255, 255, 0.16);
-    --grid: rgba(255, 255, 255, 0.07);
-    --axis: rgba(255, 255, 255, 0.16);
+    --hairline: rgba(255, 255, 255, 0.1);
+    --hairline-strong: rgba(255, 255, 255, 0.2);
+    --grid: rgba(255, 255, 255, 0.08);
+    --axis: rgba(255, 255, 255, 0.2);
 
-    --accent: #7c5cff;
-    --accent-hover: #8f74f7;
-    --accent-ink: #c4b2ff;
-    --accent-wash: rgba(124, 92, 255, 0.14);
-    --accent-glow: rgba(124, 92, 255, 0.4);
+    --accent: #007bff;
+    --accent-hover: #3395ff;
+    --accent-ink: #79b8ff;
+    --accent-wash: rgba(0, 123, 255, 0.16);
+    --accent-glow: rgba(0, 123, 255, 0.42);
+    --accent-solid: #0069d9;
+    --accent-solid-hover: #0056b3;
 
-    --positive: #7c5cff;
-    --neutral: #85839a;
-    --negative: #ff2b5e;
+    --positive: #007bff;
+    --neutral: #6c757d;
+    --negative: #dc3545;
 
-    --star-1: #5b32e0;
-    --star-2: #7c5cff;
-    --star-3: #9a7bff;
-    --star-4: #b9a3ff;
-    --star-5: #d9ccff;
+    --star-1: #0151ac;
+    --star-2: #0066d6;
+    --star-3: #0e7dff;
+    --star-4: #539bff;
+    --star-5: #84b6fe;
 
-    --series-compare: #78768c;
+    --series-compare: #6c757d;
 
-    --tile-1: #7c5cff;
-    --tile-2: #22d3ee;
-    --tile-3: #fbbf24;
-    --tile-4: #fb7185;
+    --tile-1: #007bff;
+    --tile-2: #17a2b8;
+    --tile-3: #ffc107;
+    --tile-4: #e83e8c;
 
-    --gold: #f5b53d;
-    --good: #2fd07a;
-    --good-ink: #2fd07a;
-    --good-wash: rgba(47, 208, 122, 0.14);
-    --critical: #ff6b81;
-    --critical-ink: #ff6b81;
-    --critical-wash: rgba(255, 107, 129, 0.14);
+    --gold: #ffc107;
+    --good: #28a745;
+    --good-ink: #28a745;
+    --good-wash: rgba(40, 167, 69, 0.16);
+    --critical: #dc3545;
+    --critical-ink: #f54f59;
+    --critical-wash: rgba(220, 53, 69, 0.16);
+    --warning: #ffc107;
 
-    --ring: #9a7bff;
+    --ring: #3395ff;
     --sheen: rgba(255, 255, 255, 0.05);
   }
 }
@@ -248,6 +279,8 @@
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
   --color-accent-wash: var(--accent-wash);
   --color-accent-ink: var(--accent-ink);
   --color-on-accent: var(--on-accent);
@@ -263,6 +296,7 @@
   --color-critical: var(--critical);
   --color-critical-ink: var(--critical-ink);
   --color-critical-wash: var(--critical-wash);
+  --color-warning: var(--warning);
 
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI",
     sans-serif;
@@ -290,16 +324,15 @@ body {
 
 /* ---------------------------------------------------------------------------
    Surface treatments
-
-   The reference look is near-black cards separated by a 1px light hairline and
-   a faint top sheen, rather than by heavy shadows. The sheen is a gradient
-   overlay on ::before so it never tints the card's own text or marks.
+   Cards are separated by a 1px hairline and a faint top sheen rather than by
+   heavy shadows. The sheen sits on ::before so it never tints the card's own
+   text or marks.
 --------------------------------------------------------------------------- */
 .panel {
   position: relative;
   background: var(--surface-1);
   border: 1px solid var(--hairline);
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   box-shadow: var(--shadow-card);
 }
 
@@ -312,7 +345,7 @@ body {
   pointer-events: none;
 }
 
-/* Violet bloom behind the hero panel — the one place the brand colour is
+/* Brand bloom behind the hero panel — the one place the primary colour is
    allowed to be atmospheric rather than informational. */
 .panel-glow::after {
   content: "";
@@ -345,15 +378,14 @@ body {
   color: transparent;
 }
 
+/* Flat fill with a darker hover, the way a Bootstrap primary button behaves. */
 .btn-accent {
-  background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+  background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset,
-    0 6px 18px -8px var(--accent-glow);
 }
 
 .btn-accent:hover {
-  background: linear-gradient(180deg, var(--accent), var(--accent-hover));
+  background: var(--accent-hover);
 }
 
 .scroll-subtle {

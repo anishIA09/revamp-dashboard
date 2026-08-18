@@ -53,7 +53,7 @@ export function Pagination({ page, totalPages, totalItems, pageSize }) {
                   aria-current={entry === page ? "page" : undefined}
                   className={`tnum inline-flex size-9 items-center justify-center rounded-lg text-sm transition-colors ${
                     entry === page
-                      ? "bg-accent font-semibold text-white"
+                      ? "bg-accent-solid font-semibold text-on-accent"
                       : "font-medium text-ink-2 hover:bg-surface-2"
                   }`}
                 >
